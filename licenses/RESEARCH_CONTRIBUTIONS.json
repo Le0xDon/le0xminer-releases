@@ -1,0 +1,38 @@
+{
+  "authorization_date": "2026-11-17",
+  "authorization": "Project owner confirmed these original Le0xMiner/Codex research contributions and authorized GPL-3.0-or-later distribution. Preserve all derivative upstream notices and licenses.",
+  "license": "GPL-3.0-or-later for original additions only",
+  "upstream_terms": "yespower/yescrypt BSD notices and Discrete/CryptoNote licenses remain applicable to derived fragments",
+  "files": [
+    {
+      "source": "SOURCE/patches/pair-from-upstream.patch",
+      "destination": "patches/pair-from-upstream.patch",
+      "sha256": "801ebc77a48e0dfd7c514861f8f848e851cbca90858d4b45200ffea6a73ba685"
+    },
+    {
+      "source": "SOURCE/patches/indices-from-upstream.patch",
+      "destination": "patches/indices-from-upstream.patch",
+      "sha256": "a9b08216a0157b9ebbff01b2b66a8311a3f82cb959f55fde541c4bfb6680dc1a"
+    },
+    {
+      "source": "DISCRETE/benchmarks/discretepower-optimization-2026-11-12/pwx-selection/round-hook.c",
+      "destination": "tests/round-hook.c",
+      "sha256": "f7a47ecb127a371b7f79ccf90f7a323589a67e6bd18638b00a6ffd4c351cd891"
+    },
+    {
+      "source": "DISCRETE/benchmarks/discretepower-optimization-2026-11-12/pwx-selection/round-check.c",
+      "destination": "tests/round-check.c",
+      "sha256": "699eccaed56da1cf8e001b0fa04c0a728f196dd51440788e6a7649185af91294"
+    },
+    {
+      "source": "DISCRETE/benchmarks/discretepower-optimization-2026-11-12/autotune/search.py",
+      "destination": "tools/autotune/search.py",
+      "sha256": "75501f6fb798449e3da52bb886ff68445a28ee2fa7605a54bd448979e651ce20"
+    },
+    {
+      "source": "DISCRETE/benchmarks/discretepower-optimization-2026-11-12/autotune/test-search.py",
+      "destination": "tools/autotune/test_search.py",
+      "sha256": "13552f8b847fa3b27cd8aea39b4b4c3aa5092d00dac547fde4b07a93498916ae"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-18",
+  "authority": "Owner instruction in current task authorizes separate closed native component only for confirmed original Le0xMiner/Codex contributions. Original 0.1 GPL grants remain valid. Third-party notices and terms remain applicable.",
+  "scope": "Additional grants cover original contributions only, never upstream portions.",
+  "files": {
+    "additional_LGPL_3_or_later": [
+      {
+        "path": "src/kernels.cpp",
+        "sha256": "665861b42c19e352440ed48a117e942df71fdb01d6391b389f188445d6f101d2"
+      },
+      {
+        "path": "src/cpu_features.cpp",
+        "sha256": "9e409449280e8594dd9a9242ba8113f9adb128fc80c433ac7be713176e6b11a8"
+      },
+      {
+        "path": "include/le0xminer/kernels.hpp",
+        "sha256": "8b4259918b9f971a25c5b11315c505b5a3df0f5d1ae709020684bcc4e8b8bc0c"
+      },
+      {
+        "path": "include/le0xminer/cpu_features.hpp",
+        "sha256": "eeeabbeaef18df09a7f2f716437294d0e39894ea966702ab7d0eb73a71c37bb0"
+      },
+      {
+        "path": "include/le0xminer/pow.hpp",
+        "sha256": "0301716734732f2fcfdd4d2868d4c7323acad9e8cbe0cd273ee641856b360979"
+      },
+      {
+        "path": "patches/pair-from-upstream.patch",
+        "sha256": "801ebc77a48e0dfd7c514861f8f848e851cbca90858d4b45200ffea6a73ba685"
+      },
+      {
+        "path": "patches/indices-from-upstream.patch",
+        "sha256": "a9b08216a0157b9ebbff01b2b66a8311a3f82cb959f55fde541c4bfb6680dc1a"
+      },
+      {
+        "path": "src/self_test.cpp",
+        "sha256": "80cfe559de42636593726404656c619da7b2762cca07fb972011f4a3fe7377cd"
+      }
+    ],
+    "additional_native_application_terms": [
+      {
+        "path": "include/le0xminer/active_clock.hpp",
+        "sha256": "1bd40bb5abb8cbf567fc77587cdba70bec4b3bca7742c7b586e08fb5c379531c"
+      },
+      {
+        "path": "src/pool_worker.cpp",
+        "sha256": "d701b97acf98c34f0562b43280d37950df1b4df8ca4177a6f5b81ab104ba44a2"
+      },
+      {
+        "path": "tools/runtime.py",
+        "sha256": "1407fa8e7cd967452c0e8fd4d9a87bf8a5dbc2063ee5597d4705e4d10464c45d"
+      },
+      {
+        "path": "tools/runtime_ledger.py",
+        "sha256": "4a8cba52a493a25fa75bd4600f4476aaaae97299c01763af37e737fa8c98336b"
+      },
+      {
+        "path": "tools/devfee.py",
+        "sha256": "f29b61cf71dd66023c4688d6c7736ac2e280f49d600cafe02f21c34f802a862a"
+      }
+    ]
+  },
+  "clarification": "tests/kat.h is an original Discrete import with an explicit LGPL-3.0-or-later header. It is not original Le0xMiner authored source or relicensed by this declaration. Its existing LGPL notice/source is preserved. Original Le0xMiner self_test.cpp glue has an additional LGPL option.",
+  "revision": "2026-11-19: original dispatch/ISA changes retain additional LGPL option; original memory diagnostics are MIT"
+}

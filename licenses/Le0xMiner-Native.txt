@@ -1,0 +1,33 @@
+Le0xMiner Native Application Distribution Terms, version 1.0 Beta
+Copyright (c) 2026 Le0xMiner contributors.
+
+These terms cover only confirmed original Le0xMiner application code identified
+in V02_BOUNDARY.md and the distribution manifest. They do not cover Discrete,
+liboqs, yespower, BLAKE, the replaceable PoW library, or other third-party code.
+Their separate licenses, notices and source rights remain in force.
+
+Permission is granted to run and make unchanged copies of this native
+application binary, including for commercial mining, and to stop, uninstall
+and remove it. Managed mining uses the disclosed developer payout for 2% of
+active full-PoW time. There is no licensing server or mandatory telemetry.
+Other redistribution or modification rights in the original closed application
+are reserved, except where applicable law or the following paragraph provides
+otherwise.
+
+You may replace and modify the LGPL library, and reverse engineer and debug
+the Combined Work to debug such library modifications. These terms impose no
+restriction on rights required by LGPL-3.0 sections 3 and 4. Interface-compatible
+replacement uses the documented shared-library mechanism; no application
+signature, policy check or support claim overrides that permission. You may
+independently use, modify and redistribute the open node and other open
+components under their respective licenses.
+
+All earlier GPL grants for original Le0xMiner 0.1 code remain valid. These terms
+are an additional distribution option authorized by the project owner on
+2026-11-18 for confirmed original contributions. They do not relicense third-party
+GPL code, revoke prior grants or declare upstream code to be our own.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, THE AUTHORS ARE NOT LIABLE
+FOR DAMAGES ARISING FROM USE OF THE SOFTWARE.

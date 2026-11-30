@@ -1,0 +1,139 @@
+{
+  "reviewed_utc": "2026-11-17",
+  "upstream_commit": "3e8ef0bad719c6ac6304674f76df52cc5aecbea7",
+  "public_upstream_files": [
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/miniupnpc.c",
+      "sha256": "d99ebe69a79501999bd3d4849b45d10a9eed766667f9a0df5711a1487389ed00",
+      "lines": [
+        80,
+        83,
+        86
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/portlistingparse.h",
+      "sha256": "03dd5b1496e346eae3ed585a755fffd99e64ef8fdb884affd7899e0d353af301",
+      "lines": [
+        24
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/pymoduletest.py",
+      "sha256": "57396cb1a3a2015f2b44a19c8a03dc9be6a0f5f66acbafe9e2aefad90896ac9e",
+      "lines": [
+        67
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/pymoduletest3.py",
+      "sha256": "fe743859c390129ea43990c214ca956afc5178855167ac75290b53f53a520377",
+      "lines": [
+        35
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/testdesc/linksys_WAG200G_desc.xml",
+      "sha256": "bf621fd4496142d9e5f959ca7d6ab9775580c25aeb7ae0eda959b3bf1c012529",
+      "lines": [
+        7,
+        107
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/testdesc/new_LiveBox_desc.xml",
+      "sha256": "1ba62c0ca8359b2da83620e1084fa9e479fe88381824be3ab267d81a74d4c315",
+      "lines": [
+        21,
+        43,
+        66
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/testportlistingparse.c",
+      "sha256": "716ecca8293c3aaaead7a3d2345dcfc7bd819b2559f6908eb46ab1bac2b708fd",
+      "lines": [
+        103,
+        113,
+        123,
+        132,
+        133,
+        134
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/testreplyparse/GetSpecificPortMappingEntryResp.namevalue",
+      "sha256": "c709f08dbb8d13684cf58c1638f9ac3221121afe7067db44dd4aa5d3dd2f4a63",
+      "lines": [
+        2
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/external/miniupnpc/testreplyparse/GetSpecificPortMappingEntryResp.xml",
+      "sha256": "c725ddb6009e768a4fa6b15df807b4393a0ea993b0eaf696aa5ecdefbaa82ff8",
+      "lines": [
+        1
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/src/System/Ipv4Address.cpp",
+      "sha256": "0969ae8e0010fd0658f30ea7a4c718dd4ef6278742925914d1cb76b641e6e783",
+      "lines": [
+        118,
+        120,
+        122
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/tests/System/Ipv4AddressTests.cpp",
+      "sha256": "fa93e57caef7f413eaf40a70717bfc91d7079935ccbdc54e9b708ff7faab4eb8",
+      "lines": [
+        73,
+        74,
+        78,
+        79,
+        80,
+        81,
+        82,
+        89,
+        90,
+        91,
+        92,
+        93,
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/tests/System/TcpConnectorTests.cpp",
+      "sha256": "e04f1948695c1b137c313654635282054582f6cd9370780c7462f4728779dede",
+      "lines": [
+        73,
+        88
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    },
+    {
+      "path": "third_party/discrete-node/tests/UnitTests/RpcServerConfigTests.cpp",
+      "sha256": "fe70869cc4915b4573012a98f1399e035cf9adce7375f34adac165132977b834",
+      "lines": [
+        21
+      ],
+      "reason": "Unchanged published Discrete 3e8ef0ba / miniupnpc protocol examples, RFC1918 classification constants or upstream test fixtures; not project infrastructure"
+    }
+  ]
+}
