@@ -1,7 +1,6 @@
 # Installation and update scope
 
-Read FIRST_RUN.md and the signed build report. Ubuntu ABI support is only what
-that report actually tested. Do not replace glibc. Expected system libraries
+Read FIRST_RUN.md for Ubuntu 22.04 and 24.04 x86-64. Use the system glibc. Expected system libraries
 are libstdc++/libgcc, libc, libcrypto.so.3 and libsqlite3.so.0; the open node also
 uses system resolver/runtime libraries. Python 3.10+ standard modules support
 offline tuning and the open node launcher. No executable is downloaded at run
@@ -32,10 +31,7 @@ bounded step `sudo loginctl enable-linger USER`. Migration from an old system
 service may separately require saving/stopping that named old unit. No password
 is stored, no blanket NOPASSWD is installed, and ordinary control needs no sudo.
 
-Do not install this RC on the working farm automatically. Preserve 0.1 archives,
-units, binary SHA256, profiles, affinity and measurements before an approved
-pilot. See ROLLBACK.md; a real lifecycle test is required in addition to unit-file
-syntax checks. PPLNS shares, credit and payouts are separate validations.
+Preserve the previous version and the current state when updating. See ROLLBACK.md.
 
 The default USER units keep the host mount namespace (`PrivateTmp=no`). On
 some user systemd managers, `PrivateTmp=yes` also creates a user namespace
@@ -53,7 +49,7 @@ umask 077
 mkdir -p "$HOME/.local/share/le0xminer-downloads/candidate"
 chmod 700 "$HOME/.local/share/le0xminer-downloads/candidate"
 # After verifying the detached archive checksums/signature:
-tar -xzf /absolute/path/Le0xMiner-0.2-...tar.gz \
+tar -xzf "$PWD/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz" \
   -C "$HOME/.local/share/le0xminer-downloads/candidate"
 ```
 

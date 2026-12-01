@@ -4,13 +4,13 @@ Le0xMiner mines **Discrete (XDS)** with the **DiscretePower** algorithm on AMD a
 
 The first run measures full proofs of work and saves a CPU profile. The reference kernel uses SSE2; two optimized variants, `pair` and `indices`, require compatible CPU and OS vector support. The miner checks that support at runtime. Both mining modes charge a **2% developer fee on active compute time**.
 
-[Release downloads](https://github.com/Le0xDon/le0xminer-releases/releases) · [Инструкция на русском](FIRST_RUN_RU.md) · [Report a problem or benchmark](https://github.com/Le0xDon/le0xminer-releases/issues/new/choose)
+[Release downloads](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2) · [Инструкция на русском](FIRST_RUN_RU.md) · [Report a problem or benchmark](https://github.com/Le0xDon/le0xminer-releases/issues/new/choose)
 
 ## Download, verify and install
 
-**Download status:** The build passed owner acceptance. Public release assets are pending a review of bundled documentation.
+**Build 2** is the public pre-release for Ubuntu 22.04 and 24.04 x86-64. [Download the miner](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz) · [Corresponding open source](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz) · [All release files](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2)
 
-For build 2, put the **binary archive**, the matching **open-components source archive**, `SHA256SUMS`, `SHA256SUMS.sig` and `Le0xMiner-release-public-key.pub` in one download directory. The source archive is listed in the signed checksums. The binary SHA256 is `c817121bfc2823ed3a2abba41d13dcf10e6b7a3453584d6473294aca64c696b2`.
+Place both archives, [SHA256SUMS](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/SHA256SUMS), [SHA256SUMS.sig](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/SHA256SUMS.sig) and the [release public key](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-release-public-key.pub) in one download directory. The binary archive SHA256 is `226a9fefad836c84c9b87e79426f6e27c06d544b9936140c65566999cfa8eedf`. The [signed list of runtime hashes](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/RUNTIME_SHA256.json) records the individual files that match the accepted build.
 
 Verify the release signing key's SHA256 fingerprint over its DER-encoded public key through an independently trusted channel. Run this Bash block from the download directory as the user who will mine. It stops before extraction if verification fails.
 

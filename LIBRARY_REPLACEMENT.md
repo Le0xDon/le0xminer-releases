@@ -5,6 +5,8 @@ its documented C ABI 1. The GPL Discrete node is a separate executable.
 Corresponding open source, notices and build scripts accompany the binary as
 a separate open-components source archive. Earlier 0.1 GPL grants remain valid.
 
+From the open-components archive, follow the compiler setup in `docs/BUILD.md` before configuring. The guarded Zen 4 objects require a compatible hot-object compiler. To build a generic-only replacement with the system compiler, add `-DLE0X_ZEN4_OBJECTS=OFF` to the configure command.
+
 Build an interface-compatible replacement from the source archive:
 
 ```sh

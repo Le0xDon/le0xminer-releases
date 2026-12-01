@@ -1,8 +1,7 @@
 # Le0xMiner 1.0 Beta — Discrete Edition (build 2)
 
 Linux x86-64 CPU mining for Discrete/XDS only. POOL is the simplest first run.
-Other coins, Windows and GUI are not implemented. Do not replace a working
-farm installation before the controlled A/B acceptance described in the report.
+Other coins, Windows and GUI are not implemented.
 
 Verify SHA256SUMS.sig with the independently trusted release public key, then
 `sha256sum -c SHA256SUMS`. Extract the binary archive into a new directory.
@@ -86,14 +85,13 @@ the separate node service remains running. No second node may share its DB.
 MeshPool currently publishes TCP pool.meshpool.net:3358 without confirmed TLS.
 A network attacker can replace traffic/jobs/login; HTTPS dashboards do not
 protect this connection. Accepted shares, PPLNS credit and an on-chain payout
-are separate outcomes. See SECURITY.md and BUILD_REPORT.md for measured limits.
+are separate outcomes. See SECURITY.md for transport and accounting limits.
 
 SOLO tuning waits for local synchronization, then uses the retained GPL fixed-
 fixture original Discrete PoW benchmark (`bin/le0x-solo-bench`). POOL tuning
 uses the native replaceable library. Both use full PoW, produce only synthetic
 counts, and exclude tuning from U/F. These are synthetic measurements, not a
-claim of live SOLO H/s; validate the selected settings in the live observation
-window before accepting a farm deployment. The original benchmark's legacy
+claim of live SOLO H/s; measure completed USER work over whole fee cycles for a local comparison. The original benchmark's legacy
 0.1 help label does not change the managed application's 1.0 Beta version. It has
 no network, wallet, arbitrary-job or production mining interface.
 ### Bounded runs and readiness

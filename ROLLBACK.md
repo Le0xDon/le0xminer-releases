@@ -28,13 +28,6 @@ source must leave mining stopped; do not enable an unconditional restart loop.
 Backups are for recovery with cursor/journal high-water reconciliation, not a
 way to reset fees. Genuine hardware power-loss durability is a separate test.
 
-This stage prepares and tests isolated rollback. It does not migrate any working
-farm machine or alter official wallet encryption, consensus or serialization.
-
-For RC8 → RC7 → RC8, keep the live schema-2 database, its WAL and journals
-in the same private state directory. RC8 adds migration and schedule evidence.
-See RC8_ACCOUNTING.md before performing recovery.
-
 For a beta.1 SOLO update or rollback, stop the runtime first and stop the node
 second. Switch both binaries to the same signed release. Start the node first
 and then the runtime with the existing state directory. Beta.1 checks its node's
