@@ -1,115 +1,79 @@
-# Le0xMiner 1.0 Beta — Discrete Edition (build 2)
+# First run on Ubuntu
 
-Linux x86-64 CPU mining for Discrete/XDS only. POOL is the simplest first run.
-Other coins, Windows and GUI are not implemented.
+Use the same signed package for POOL and SOLO on Ubuntu 22.04 and 24.04 x86-64. Before either mode, complete [download, signature verification and extraction](README.md#verify-and-extract). Open the extracted directory in each terminal you use.
 
-Verify SHA256SUMS.sig with the independently trusted release public key, then
-`sha256sum -c SHA256SUMS`. Extract the binary archive into a new directory.
-Use a private mode-0700 extraction parent (see INSTALL.md).
-The supplied public key alone does not establish trust; independently compare
-its SHA256 SPKI fingerprint:
-`a95a45fc182f4a6e45c34fbd755de60614f53af631ee169f17c107fd21438ab6`.
+**Upgrading?** Use your current state directory for start, status and stop. A fresh directory starts a separate profile and fee ledger. If you already mine with `~/.local/state/le0xminer/v02-pool` or a custom path, keep using it. The examples below use `~/.local/state/le0xminer/pool` for a new POOL installation.
 
-```sh
-openssl pkey -pubin -in Le0xMiner-release-public-key.pub -outform DER | sha256sum
-openssl pkeyutl -verify -pubin -inkey Le0xMiner-release-public-key.pub \
-  -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
-sha256sum -c SHA256SUMS
-```
+## POOL with a payout address
 
-From the extracted directory:
+Save your full public mainnet XDS payout address as a single line in `payout.address`. POOL works without running a Discrete node. QUICK runs automatically on a new installation.
 
-```sh
-./le0xminer doctor
+```bash
 umask 077
-mkdir -p "$HOME/.config/le0xminer" "$HOME/.local/state/le0xminer/v02-pool"
-# Write your FULL PUBLIC mainnet disc1... payout to this file with your editor.
+install -d -m 700 "$HOME/.config/le0xminer"
 editor "$HOME/.config/le0xminer/payout.address"
+chmod 600 "$HOME/.config/le0xminer/payout.address"
 ./le0xminer pool --address-file "$HOME/.config/le0xminer/payout.address" \
-  --state-dir "$HOME/.local/state/le0xminer/v02-pool"
+  --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
-First run preflights the configuration and CPU resources, performs bounded
-fixed-fixture full-PoW tuning if no compatible profile exists, saves its
-result, then starts managed mining. Tuning does not accrue USER or DEVFEE
-active time and cannot submit useful mining work. Accepted profiles are reused
-through restart/reconnect/fee switching. The selected setting is the best
-confirmed among tested configurations; inconclusive trials retain the baseline.
-QUICK is the default first-run mode, with a target of 3–5 minutes. FULL
-(`--tune-mode full`) extends the search, typically within 10–15 minutes.
-EXPERT (`--tune-mode expert`) uses the original 150-second confirmations and
-45-second warmups by default. Request a new measurement explicitly with
-`--retune` or `tune`. `status` reports TUNING while preparation runs.
+In another terminal, `status` shows tuning or mining progress and share counters. Use `stop` to end the session.
 
-```sh
-./le0xminer status --state-dir "$HOME/.local/state/le0xminer/v02-pool"
-./le0xminer stop --state-dir "$HOME/.local/state/le0xminer/v02-pool"
+```bash
+./le0xminer status --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
-Manual mode is explicit and retains the managed 2% fee:
-
-```sh
-./le0xminer pool --address-file "$HOME/.config/le0xminer/payout.address" \
-  --state-dir "$HOME/.local/state/le0xminer/v02-pool" \
-  --kernel pair --threads 4 --no-autotune
+```bash
+./le0xminer stop --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
-Unsupported AVX2 selection falls back safely to reference SSE2. A changed
-CPU/ISA/topology/affinity/resource budget/application/library makes an old
-profile incompatible. Auto mode preserves the old file before retuning;
-`--no-autotune` requires a compatible profile or explicit manual settings.
+MeshPool uses plain TCP. The public payout address and jobs travel over that connection. A share acknowledged by the pool, PPLNS credit and an on-chain payout are separate events.
 
-For SOLO, start the separate open Discrete node paused, using only paths to an
-existing encrypted wallet and its private password file. The seed/password
-itself is never a CLI parameter or RPC field:
+## SOLO with a local node
 
-```sh
+1. Prepare an encrypted **mainnet Discrete mining wallet** with the Discrete wallet tools. Keep a secure backup. The commands below assume your wallet and a separate file containing its password are at the two paths shown. Use your actual paths for an existing wallet. Only the local node needs these files.
+2. Start the node in the first terminal. For an existing blockchain database, use its current data directory and stop any previous node that owns it.
+
+```bash
+install -d -m 700 "$HOME/.config/le0xminer"
+chmod 600 "$HOME/.config/le0xminer/solo.wallet" "$HOME/.config/le0xminer/solo.password"
 ./le0xminer node --mainnet --data-dir "$HOME/.local/share/le0xminer/node" \
-  --wallet /private/path/mining.wallet --password-file /private/path/wallet-password
+  --wallet "$HOME/.config/le0xminer/solo.wallet" \
+  --password-file "$HOME/.config/le0xminer/solo.password"
 ```
 
-In another terminal, start managed SOLO with its default QUICK profile search.
-Use the same node data directory and retain the runtime state directory across updates.
+3. Leave the node running. Once it is ready, start SOLO in a second terminal from the extracted directory, using the same node data directory. On first run the miner waits for synchronization, then tunes and starts work.
 
-```sh
-./le0xminer solo --data-dir "$HOME/.local/share/le0xminer/node" --state-dir "$HOME/.local/state/le0xminer/solo"
+```bash
+./le0xminer solo --data-dir "$HOME/.local/share/le0xminer/node" \
+  --state-dir "$HOME/.local/state/le0xminer/solo"
+```
+
+4. In another terminal, check progress. You can stop mining and leave the node syncing. To shut down both, stop the miner first, then press Ctrl-C in the foreground node terminal.
+
+```bash
 ./le0xminer status --state-dir "$HOME/.local/state/le0xminer/solo"
+```
+
+```bash
 ./le0xminer stop --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
 
-The node and runtime must use the same assigned CPU affinity and compatible
-resource budgets. The node continues P2P and synchronization during fees.
-Stopping the runtime pauses mining and scrubs its resident node signing key;
-the separate node service remains running. No second node may share its DB.
+## Tuning and the developer fee
 
-MeshPool currently publishes TCP pool.meshpool.net:3358 without confirmed TLS.
-A network attacker can replace traffic/jobs/login; HTTPS dashboards do not
-protect this connection. Accepted shares, PPLNS credit and an on-chain payout
-are separate outcomes. See SECURITY.md for transport and accounting limits.
+QUICK typically takes **3–5 minutes**, FULL **10–15 minutes**, and EXPERT can take **2 hours or more**. For a fresh FULL search, stop mining and append `--retune --tune-mode full` to the launch command. For MANUAL, append a compatible kernel and thread count, for example `--kernel reference --threads 4 --no-autotune`. Running the original command again reuses a compatible saved AUTO profile. [All tuning modes](README.md#choose-a-tuning-mode)
 
-SOLO tuning waits for local synchronization, then uses the retained GPL fixed-
-fixture original Discrete PoW benchmark (`bin/le0x-solo-bench`). POOL tuning
-uses the native replaceable library. Both use full PoW, produce only synthetic
-counts, and exclude tuning from U/F. These are synthetic measurements, not a
-claim of live SOLO H/s; measure completed USER work over whole fee cycles for a local comparison. The original benchmark's legacy
-0.1 help label does not change the managed application's 1.0 Beta version. It has
-no network, wallet, arbitrary-job or production mining interface.
-### Bounded runs and readiness
+Both SOLO and POOL target 2% of active mining time. A typical cycle includes 49 minutes of USER work and 60 seconds of DEVFEE work. Tuning, synchronization and job waits are excluded. Status reports active times, the realized fee and useful user H/s. USER and DEVFEE have separate workers and counters even when they use the same public address. [Fee policy](FEE_POLICY.md)
 
-With `--seconds 5`, the five-second interval starts after the current runtime
-has recorded its first completed USER proof. The default startup budget for a
-bounded run is 60 seconds after profile selection. Set `--startup-timeout N`
-for a different startup budget (1–600 seconds). A missing proof by that
-deadline exits with an error and leaves the accounting intact. Ordinary
-unbounded runs continue waiting for a synchronized node or a valid pool job.
+## Troubleshooting
 
-For a benchmark, use a fresh `status` with `telemetry_fresh: true`,
-`readiness.confirmed: true` and the launcher PID and start ticks. The accepted
-profile appears in `profile`. The USER completed count must be greater than
-`session_counter_baseline.user_completed`. For SOLO the nested `node` identity
-identifies the separate PoW process.
+| What you see | What to check |
+|---|---|
+| Signature or checksum fails | Download both archives and the verification files from the same release using their original filenames. Confirm the key fingerprint independently before retrying. |
+| SOLO is waiting | Check node readiness, sync and peers. Confirm both commands use the same node data directory and the node user can read the wallet and password file. |
+| POOL has no accepted shares yet | Check the full public address, connectivity, current job and submitted/accepted counters. Share difficulty affects how long the first acceptance takes. |
+| QUICK runs again | Check the state directory, binary, library, CPU affinity and resource limits. A change can invalidate the saved profile. |
+| Large pages are unavailable | Ordinary pages are supported. Status reports the running process's memory mode. |
+| SQLite reports an error on restart | Stop the runtime. Keep its database, WAL and journals together. Follow the [recovery and rollback instructions](ROLLBACK.md). |
 
-One public address can receive both USER and DEVFEE payouts. The defaults are
-`le0x-user` and a persistent, randomly generated `le0x-f-…` for DEVFEE. Use distinct worker
-names for a shared address. Status reports a local connection ID for each worker
-under `pool_sessions`; `results.user` and `results.fee` count their shares.
+[Installation and user services](INSTALL.md) · [Report a problem](https://github.com/Le0xDon/le0xminer-releases/issues/new/choose)

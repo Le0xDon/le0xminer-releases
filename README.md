@@ -1,18 +1,30 @@
-# Le0xMiner 1.0 Beta — Discrete Edition
+<h1 align="center">Le0xMiner</h1>
+<p align="center"><em>Built by a miner, for miners</em></p>
+<p align="center"><strong>1.0 Beta · Discrete Edition · Build 2</strong><br>
+CPU mining for Discrete (XDS) on Ubuntu 22.04 and 24.04 · AMD and Intel x86-64</p>
+<p align="center"><a href="https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz"><strong>⬇ DOWNLOAD</strong></a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="FIRST_RUN_RU.md">Инструкция на русском</a></p>
 
-Le0xMiner mines **Discrete (XDS)** with the **DiscretePower** algorithm on AMD and Intel x86-64 CPUs. SOLO mines through a local Discrete node with an encrypted wallet. POOL mines on MeshPool using a public payout address. The same Ubuntu 22.04 x86-64 package runs on Ubuntu 24.04.
+Mine on **MeshPool (POOL)** with a public XDS payout address, or mine **SOLO** with a local Discrete node and an encrypted wallet. Both modes use a [2% developer fee](FEE_POLICY.md) on active mining time.
 
-The first run measures full proofs of work and saves a CPU profile. The reference kernel uses SSE2; two optimized variants, `pair` and `indices`, require compatible CPU and OS vector support. The miner checks that support at runtime. Both mining modes charge a **2% developer fee on active compute time**.
+- **Automatic CPU tuning.** Le0xMiner measures completed proofs across supported kernels (`reference`, `pair`, `indices`) and thread counts. It checks CPU and OS support before using vector instructions.
+- **Your choice of settings.** Start with QUICK, explore more settings with FULL or EXPERT, or select a kernel and thread count with MANUAL. A compatible saved profile is reused after restarts, reconnects and fee switches.
+- **Tested on 19 systems.** All 10 SOLO and 9 POOL restart checks passed with persistent accounting and profiles. [Benchmark results and measurement conditions](PERFORMANCE.md)
 
-[Release downloads](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2) · [Инструкция на русском](FIRST_RUN_RU.md) · [Report a problem or benchmark](https://github.com/Le0xDon/le0xminer-releases/issues/new/choose)
+## Quick Start
 
-## Download, verify and install
+**Try POOL first.** You need a public mainnet Discrete payout address. A local node and a private wallet are only needed for SOLO.
 
-**Build 2** is the public pre-release for Ubuntu 22.04 and 24.04 x86-64. [Download the miner](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz) · [Corresponding open source](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz) · [All release files](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2)
+### Verify and extract
 
-Place both archives, [SHA256SUMS](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/SHA256SUMS), [SHA256SUMS.sig](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/SHA256SUMS.sig) and the [release public key](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-release-public-key.pub) in one download directory. The binary archive SHA256 is `226a9fefad836c84c9b87e79426f6e27c06d544b9936140c65566999cfa8eedf`. The [signed list of runtime hashes](https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/RUNTIME_SHA256.json) records the individual files that match the accepted build.
+Download these five files from the same release into an empty folder. Keep the filenames assigned by the download links. The signed checksum list uses the full archive names.
 
-Verify the release signing key's SHA256 fingerprint over its DER-encoded public key through an independently trusted channel. Run this Bash block from the download directory as the user who will mine. It stops before extraction if verification fails.
+| Download | Purpose |
+|---|---|
+| [Le0xMiner-1.0-beta.2-linux-x64.tar.gz][binary] | Ready-to-run miner for both Ubuntu versions |
+| [Le0xMiner-1.0-beta.2-open-components.tar.gz][source] | Matching open source, patches and build scripts |
+| [SHA256SUMS][sums] · [SHA256SUMS.sig][signature] · [Release public key][key] | Verify both archives before extraction |
+
+Confirm the Ed25519 public key fingerprint through an independently trusted channel. Open Bash in the download folder and run the entire block as your normal user. It checks the key, signature and both archives, then extracts the miner and runs `doctor`.
 
 ```bash
 (
@@ -23,98 +35,64 @@ Verify the release signing key's SHA256 fingerprint over its DER-encoded public 
   test "$fingerprint" = a95a45fc182f4a6e45c34fbd755de60614f53af631ee169f17c107fd21438ab6
   openssl pkeyutl -verify -rawin -pubin -inkey "$key" -in SHA256SUMS -sigfile SHA256SUMS.sig
   sha256sum --strict -c SHA256SUMS
-  install -d -m 700 "$HOME/.local/opt/le0xminer"
-  tar --keep-old-files -xzf Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz \
-    -C "$HOME/.local/opt/le0xminer"
+
+  archive=Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz
+  prefix="$HOME/.local/opt/le0xminer"
+  install -d -m 700 "$prefix"
+  tar --keep-old-files -xzf "$archive" -C "$prefix"
+  "$prefix/${archive%.tar.gz}/le0xminer" doctor
 )
 ```
 
-Open the extracted directory in each terminal used below. `doctor` reports package integrity, available kernels and CPU resources.
+Continue when both archives show `OK` and `doctor` reports `package_integrity.verified` as `true`. For an existing installation, keep its current `--state-dir` on every command so the miner can find the saved profile and fee ledger. Older setups may use `~/.local/state/le0xminer/v02-pool`. [Update an existing installation](INSTALL.md)
+
+### Start POOL
+
+Open the extracted directory. In the editor, paste your **full public XDS address** on a single line, save and close the file. The miner runs QUICK on first launch, saves the profile and starts mining.
 
 ```bash
 cd "$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18"
-./le0xminer doctor
-```
-
-## SOLO with a local wallet
-
-Use an existing encrypted **mainnet Discrete mining wallet** created with Discrete wallet tools. Place it at `$HOME/.config/le0xminer/solo.wallet`. Store its password in a separate private file, `$HOME/.config/le0xminer/solo.password`. Your user must own both regular files. Only the local node reads them and holds the signing key. Keep your wallet backup offline.
-
-```bash
-install -d -m 700 "$HOME/.config/le0xminer"
-chmod 600 "$HOME/.config/le0xminer/solo.wallet" "$HOME/.config/le0xminer/solo.password"
-./le0xminer node --mainnet --data-dir "$HOME/.local/share/le0xminer/node" \
-  --wallet "$HOME/.config/le0xminer/solo.wallet" \
-  --password-file "$HOME/.config/le0xminer/solo.password"
-```
-
-Leave the node running. For an existing installation, use its actual node and state directories and stop the previous node before opening the same database. In a second terminal, start managed SOLO from the extracted directory. Mining requires a synchronized node.
-
-```bash
-./le0xminer solo --data-dir "$HOME/.local/share/le0xminer/node" \
-  --state-dir "$HOME/.local/state/le0xminer/solo"
-```
-
-## POOL with a payout address
-
-Save your **full public mainnet XDS address** as a single line in `payout.address`. POOL has no need for a private wallet or password file.
-
-```bash
 umask 077
 install -d -m 700 "$HOME/.config/le0xminer"
 editor "$HOME/.config/le0xminer/payout.address"
+chmod 600 "$HOME/.config/le0xminer/payout.address"
 ./le0xminer pool --address-file "$HOME/.config/le0xminer/payout.address" \
   --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
-The packaged MeshPool connection uses plain TCP. A network intermediary can read or alter jobs and payout logins. Use a network you trust. Accepted shares, credited PPLNS work and a payout transaction are different measurements.
-
-## Tuning and profiles
-
-| Mode | How to select it | What it does |
-|---|---|---|
-| QUICK | Default | Screens a bounded set of kernels and thread counts. First-run target is 3–5 minutes. |
-| FULL | `--tune-mode full` | Measures additional candidates. Target is 10–15 minutes. |
-| EXPERT | `--tune-mode expert` | Uses longer confirmation windows for a more detailed search. |
-| MANUAL | For example, `--kernel reference --threads 4 --no-autotune` | Uses the requested compatible configuration and retains managed fee accounting. |
-
-Append those flags to the SOLO or POOL command. A compatible accepted profile in the state directory is reused on subsequent starts, reconnects and fee switches. Add `--retune` to request a fresh measurement, for example `--retune --tune-mode full`. CPU topology, affinity, resource limits and compatible binaries matter. Give each machine its own profile. Tuning times vary with the hardware and operating conditions.
-
-## Status, stopping and updates
-
-In another terminal, set `state` to the state directory used to launch that miner.
+To see completed work and accepted shares, open a second terminal in the same extracted directory. Run the stop command when you want to end mining.
 
 ```bash
-state="$HOME/.local/state/le0xminer/solo"   # use .../pool for POOL
-./le0xminer status --state-dir "$state"
-./le0xminer stop --state-dir "$state"
+./le0xminer status --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
-Stopping the runtime stops USER and DEVFEE computation. The separate SOLO node can keep syncing; for a foreground node, stop it with Ctrl-C after the runtime has stopped. For updates, rollbacks or unattended mining, keep the same state directory and follow the user-service instructions. [Installation and systemd](INSTALL.md) · [Rollback](ROLLBACK.md)
+```bash
+./le0xminer stop --state-dir "$HOME/.local/state/le0xminer/pool"
+```
 
-## Developer fee
+MeshPool Stratum uses plain TCP. Use a network you trust. For **SOLO**, start the local node, allow it to sync, then start the miner in a second terminal. [SOLO wallet setup and commands](FIRST_RUN.md#solo-with-a-local-node)
 
-The target is 2% of active full-PoW time. A nominal cycle has 49 minutes of USER computation and 60 seconds of DEVFEE computation. Small scheduling jitter spreads sessions across installations. The ledger stores actual USER and DEVFEE time, debt and credit through restarts. Synchronization, tuning and waiting for jobs are excluded. The SOLO node continues syncing during pool-based fee work. USER and DEVFEE use separate sessions, workers and counters, including when both use the same payout address. Status exposes `user_active_ns`, `fee_active_ns`, `actual_percent` and `average_user_hs_wall`. [Fee policy](FEE_POLICY.md)
+## Choose a tuning mode
 
-## Performance and validation
+| Mode | Approximate first-run tuning time | Option on `pool` or `solo` |
+|---|---|---|
+| **QUICK** | 3–5 minutes | Default |
+| **FULL** | 10–15 minutes | `--tune-mode full` |
+| **EXPERT** | Can take 2 hours or more | `--tune-mode expert` |
+| **MANUAL** | Skips tuning | For example, `--kernel reference --threads 4 --no-autotune` |
 
-The owner’s final build-2 regression campaign passed on 19 systems: 10/10 SOLO restarts, 9/9 POOL restarts and 19/19 checks of persistent profiles and accounting. Aggregate hashrate changed by −0.076% versus the preceding build with identical kernel and thread settings. Five complete fee control cycles recorded 87 accepted fee shares. One isolated fee session saw unconfirmed submissions; a subsequent full control cycle succeeded.
+Times depend on the CPU and available resources. SOLO node synchronization is separate. To measure again when a compatible profile already exists, add `--retune` and your chosen tuning mode.
 
-An earlier 19-system comparison with saved profiles measured aggregate **gross** gains of 14.78% in SOLO over standard Discrete and 23.37% in POOL over MeshMiner. Those comparisons used earlier builds. Net user work also depends on fees, switching and downtime. For a useful local comparison, divide the change in completed USER PoW by elapsed wall time across whole ordinary fee cycles. [Benchmark tables](PERFORMANCE.md)
+## Help and further reading
 
-## Troubleshooting
+- [First-run guide and troubleshooting](FIRST_RUN.md) · [Installation and user services](INSTALL.md) · [Rollback](ROLLBACK.md)
+- [Developer fee and useful user hashrate](FEE_POLICY.md) · [Performance measurements](PERFORMANCE.md)
+- [Licenses and attribution](licenses/V02_BOUNDARY.md) · [Replacing the LGPL library](LIBRARY_REPLACEMENT.md)
+- [All release files and signatures][release] · [Report a bug or share a benchmark](https://github.com/Le0xDon/le0xminer-releases/issues/new/choose)
 
-| Symptom | What to check |
-|---|---|
-| Signature or checksum fails | Check that both archives and the signed sums belong to the same build. Obtain a fresh copy from the release page and verify the signing key independently. |
-| SOLO waits for work | Check node sync, peers, wallet file ownership and the data directory used in both terminals. Keep only one node writer per database. |
-| POOL connects but produces no accepted shares | Check the complete payout address, network reachability, current job and submitted/accepted counters. Share difficulty affects the wait. |
-| Profile is incompatible | Check affinity, CPU limits and the installed PoW library. Allow a new QUICK run or select explicit manual settings. |
-| Restart reports an SQLite problem | Stop the runtime and preserve the database, WAL, sidecars and journals together. Build 2 opens valid large WALs. A long-lived external reader can delay a checkpoint. Preserve state when upgrading or rolling back. |
-| HugeTLB is unavailable | The miner can use ordinary pages. Check actual process memory in status before comparing performance. |
-
-Open a Bug Report or Benchmark Report in Issues. Include the build, CPU, OS, mode and sanitized measurements. Keep wallets, seeds, passwords, payout addresses, raw ledgers and private host details out of public reports.
-
-## Licenses and corresponding source
-
-The separate Discrete node and SOLO benchmark are supplied with matching open source. The PoW library uses a replaceable shared-library interface. The open-components archive includes the sources, patches, build scripts and notices. The native managed application has separate distribution terms. [Component licenses](licenses/V02_BOUNDARY.md) · [Replacing the LGPL library](LIBRARY_REPLACEMENT.md)
+[binary]: https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz
+[source]: https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz
+[sums]: https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/SHA256SUMS
+[signature]: https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/SHA256SUMS.sig
+[key]: https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2/Le0xMiner-release-public-key.pub
+[release]: https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2

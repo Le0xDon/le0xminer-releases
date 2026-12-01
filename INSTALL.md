@@ -1,87 +1,44 @@
-# Installation and update scope
+# Installation and updates
 
-Read FIRST_RUN.md for Ubuntu 22.04 and 24.04 x86-64. Use the system glibc. Expected system libraries
-are libstdc++/libgcc, libc, libcrypto.so.3 and libsqlite3.so.0; the open node also
-uses system resolver/runtime libraries. Python 3.10+ standard modules support
-offline tuning and the open node launcher. No executable is downloaded at run
-or install time.
+For a foreground POOL or SOLO session, follow the [Quick Start](README.md#quick-start). This page covers optional user services and updates. Ubuntu 22.04 and 24.04 x86-64 use the system glibc, libstdc++/libgcc, libcrypto.so.3, libsqlite3.so.0 and Python 3.10+.
 
-First verify the detached signature and pinned public fingerprint, then archive
-checksums, extract into a new directory and run `./le0xminer doctor`. All ordinary
-mining, tune, status, stop and user-service operations run as the current user.
-Use mode 0700 for state/control/config directories; configuration/profile and
-wallet/password files must be owner-controlled. Public payout files may be
-readable but may not be writable by another user. State paths with unsafe
-symlink/writable ancestry are refused with an explicit error.
+## Keep the existing state when updating
 
-Keep version directories, configuration, profiles, the node database/wallet and
-runtime ledger separate. Never put a state DB inside a replaceable version dir.
-Do not delete/restore a stale ledger as a normal update step. Source, wallets,
-password files and databases are not copied into central binary packages.
+Stop the running miner before switching how it is launched. The executable, state directory and SOLO blockchain database are separate. Reuse the current state directory, including its CPU profile, fee ledger, WAL and journals. For SOLO, also keep the current node data directory, encrypted wallet and password file. Keep a copy of the previous version and unit definitions for [rollback](ROLLBACK.md).
 
-Templates in systemd/ are examples for `systemctl --user`. Review and substitute
-the version/config/state paths before use; do not run them as root. The paused
-node is a separate service, with control readiness checked before the SOLO
-runtime. Sync/job waiting and first tuning are expected states, not failed
-service evidence. A fresh PID/start-ticks/boot identity, not an old status file,
-is required for process confirmation.
+The new POOL example uses `~/.local/state/le0xminer/pool`. If your existing setup uses `~/.local/state/le0xminer/v02-pool` or another path, use that exact path for the service, installer, status and stop commands. The supplied POOL template uses the instance name for both `~/.config/le0xminer/%i.json` and `~/.local/state/le0xminer/%i`. For example, an existing `v02-pool` instance uses its matching config and unit name. For a custom layout, check both `ExecStart` and `ExecStop` before activation.
 
-For persistent headless user services, an administrator may need the one-time
-bounded step `sudo loginctl enable-linger USER`. Migration from an old system
-service may separately require saving/stopping that named old unit. No password
-is stored, no blanket NOPASSWD is installed, and ordinary control needs no sudo.
+## Set up a POOL user service
 
-Preserve the previous version and the current state when updating. See ROLLBACK.md.
+Verify and extract the package using the [signature and checksum instructions](README.md#verify-and-extract). Run the following in Bash from the folder containing the two downloaded archives. For existing services, retain your current configuration and unit overrides.
 
-The default USER units keep the host mount namespace (`PrivateTmp=no`). On
-some user systemd managers, `PrivateTmp=yes` also creates a user namespace
-where host root appears as overflow UID; strict state ancestry checks then
-correctly fail. Private 0700 state directories and no-follow/atomic files remain
-mandatory. Do not weaken owner checks or add sudo to work around that failure.
-The installer verifies the running `/proc/PID/exe` path and SHA256 against the
-selected signed version. A fresh PID alone does not prove a successful upgrade.
+Save your public payout address as described in the Quick Start. Create `~/.config/le0xminer/pool.json` for a new service and set its permissions to `0600`. Use the absolute path to your actual address file in the JSON.
 
-
-Use a private extraction parent, including on shells whose normal umask is 002:
+```json
+{"user":{"mode":"pool","address_file":"/absolute/path/to/payout.address"}}
+```
 
 ```sh
 umask 077
-mkdir -p "$HOME/.local/share/le0xminer-downloads/candidate"
-chmod 700 "$HOME/.local/share/le0xminer-downloads/candidate"
-# After verifying the detached archive checksums/signature:
-tar -xzf "$PWD/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz" \
-  -C "$HOME/.local/share/le0xminer-downloads/candidate"
-```
-
-For a user POOL service, set `pkg` to the extracted package directory and
-`source_bundle` to its matching open-components source archive. The standard
-prefix below matches the supplied templates; custom prefixes need explicit
-unit substitutions. Write your full PUBLIC payout address in a private file,
-then create `$HOME/.config/le0xminer/pool.json` with this structure (replace the
-path, never paste a seed/password):
-`{"user":{"mode":"pool","address_file":"/absolute/path/payout.address"}}`.
-Set its mode to 0600. No private wallet is needed.
-
-```sh
 prefix="$HOME/.local/opt/le0xminer"
+pkg="$prefix/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18"
+source_bundle="$PWD/Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz"
 state="$HOME/.local/state/le0xminer/pool"
 mkdir -p "$HOME/.config/systemd/user" "$HOME/.config/le0xminer"
 python3 -I -B "$pkg/tools/install_native.py" stage \
   --destination "$prefix" --package "$pkg" --source-bundle "$source_bundle"
-cp "$pkg/systemd/le0xminer-pool@.service" "$HOME/.config/systemd/user/"
+cp -n "$pkg/systemd/le0xminer-pool@.service" "$HOME/.config/systemd/user/"
 systemctl --user daemon-reload
 python3 -I -B "$pkg/tools/install_native.py" activate \
   --destination "$prefix" --unit le0xminer-pool@pool.service --state-dir "$state"
 "$prefix/current/le0xminer" status --state-dir "$state"
-systemctl --user stop le0xminer-pool@pool.service
 ```
 
-Activation starts the explicitly named user unit; this documentation does not
-enable it at login automatically. Use `systemctl --user start/restart` after
-reviewing configuration. TUNING and synchronization are healthy startup states;
-activation confirms the live executable, not an immediate nonzero H/s value.
-For an approved update, stage the new signed version, then repeat `activate`
-with the same persistent state. To return to the recorded previous version:
+To end the session later, run `systemctl --user stop le0xminer-pool@pool.service`.
+
+Activation starts the named unit. Use `systemctl --user start` or `systemctl --user restart` with that unit name for later sessions. Status may show tuning or synchronization before the first completed proof. An administrator can enable lingering for a headless user service with `sudo loginctl enable-linger USER`.
+
+For an update, stage the new signed version and run `activate` with the same unit and state. To return to the recorded previous version, run these commands from the same shell.
 
 ```sh
 python3 -I -B "$pkg/tools/install_native.py" rollback \
@@ -90,6 +47,8 @@ python3 -I -B "$pkg/tools/install_native.py" status \
   --destination "$prefix" --unit le0xminer-pool@pool.service --state-dir "$state"
 ```
 
+## SOLO user services
+
 For SOLO use the node and solo templates, an existing encrypted wallet/password
 file, matching affinity/resource budgets, and the matching SOLO JSON. Stage
 first and review both units. Pass both `--unit le0xminer-solo@NAME.service` and
@@ -97,5 +56,4 @@ first and review both units. Pass both `--unit le0xminer-solo@NAME.service` and
 the node binary. Only one node may hold that database. An actual node identity
 change stops the controller safely; after diagnosing the node failure, explicitly
 restart the node/runtime pair. A normal controller restart/fee switch preserves
-the node. Headless lingering and stopping a previous system-level service are
-separate bounded administrator actions, never a permanent privileged channel.
+the node. Keep the state, config and wallet directories private. The supplied units retain access to HugeTLB pages already available to your user.

@@ -1,17 +1,13 @@
 # Safe rollback
 
-Before an approved update save the existing unit definitions, executable and
-SHA256, CPU/kernel/thread/affinity settings, accepted profiles and original
-measurement logs. Keep wallet/password files in their private original location;
+Before updating, save the existing unit definitions, executable and SHA256, CPU settings and accepted profiles. Keep wallet/password files in their private original location;
 do not upload them to central archives. Preserve the old GPL source archive.
 
 1. Stop the current managed runtime through its own control or user service.
    Confirm its current PID/start-ticks/boot identity is gone and workers have
    stopped. Let it write final absolute journals and a SQLite checkpoint.
 2. Keep the CURRENT ledger and journals. Restoring an old whole-state snapshot
-   would discard or replay newly accumulated U/F. Schema 2 remains compatible
-   with the documented 0.1 ledger representation; the migration regression must
-   verify nonzero U/F, overshoot credit and counters in both directions.
+   would discard or replay accrued user time, fee time and credit.
 3. If changing the node binary, stop that exact node service too. Confirm no
    process retains the blockchain database lease. Never run two writers on one
    database. During a normal fee switch the node itself must remain running.
@@ -26,12 +22,11 @@ An interrupted action must resume from observed current version/process state,
 not cached PIDs. A failed ledger write/corrupt primary without a valid recovery
 source must leave mining stopped; do not enable an unconditional restart loop.
 Backups are for recovery with cursor/journal high-water reconciliation, not a
-way to reset fees. Genuine hardware power-loss durability is a separate test.
+way to reset fees.
 
-For a beta.1 SOLO update or rollback, stop the runtime first and stop the node
+For a SOLO update or rollback, stop the runtime first and stop the node
 second. Switch both binaries to the same signed release. Start the node first
-and then the runtime with the existing state directory. Beta.1 checks its node's
-lease protocol before granting compute. After a downgrade choose the compatible
+and then the runtime with the existing state directory. The controller checks the node’s lease protocol before starting work. After a downgrade choose the compatible
 profile or run QUICK. Confirm a fresh runtime PID, process start ticks and
 increasing USER completed proofs. Keep the current ledger and journals on disk.
 
