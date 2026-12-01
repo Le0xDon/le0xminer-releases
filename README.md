@@ -2,9 +2,9 @@
 <p align="center"><em>Built by a miner, for miners.</em></p>
 <p align="center"><strong>CPU mining for Discrete (XDS)</strong><br>
 Ubuntu 22.04 / 24.04 · AMD &amp; Intel x86-64 · SOLO &amp; POOL</p>
-<p align="center"><a href="FIRST_RUN.md#download-and-verify"><strong>⬇ DOWNLOAD &amp; START</strong></a> &nbsp;·&nbsp; <a href="FIRST_RUN_RU.md"><strong>Инструкция на русском</strong></a> &nbsp;·&nbsp; <a href="https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2">Release files</a></p>
+<p align="center"><a href="FIRST_RUN.md#download-and-verify"><strong>⬇ DOWNLOAD &amp; START</strong></a> &nbsp;·&nbsp; <a href="FIRST_RUN_RU.md"><strong>Инструкция на русском</strong></a> &nbsp;·&nbsp; <a href="https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2-p1">Release files</a></p>
 
-**1.0 Beta · Build 2** is available now. One package supports both mining modes. The developer fee is **2% of active mining time** in SOLO and POOL.
+**1.0 Beta · Build 2 · Package P1** is available now. One package supports both mining modes. The developer fee is **2% of active mining time** in SOLO and POOL.
 
 ## Why Le0xMiner?
 
@@ -27,7 +27,7 @@ Need a wallet or an address? See the [official Discrete wallet quickstart](https
 
 **Already using Le0xMiner?** Keep your existing state directory when updating. [Update and service instructions](INSTALL.md)
 
-The first-run guide launches the miner in a terminal. The optional build-2 service installer has a [known activation issue](INSTALL.md#build-2-service-installer).
+The first-run guide runs the miner in a terminal. For unattended mining, use the [P1 user-service installer](INSTALL.md#install-a-user-service). P1 updates the installer and retains the mining executables accepted in build 2.
 
 ## Choose a tuning mode
 
@@ -42,7 +42,7 @@ Times depend on the CPU and resources available. SOLO blockchain synchronization
 
 ## Verify and extract
 
-The **[download-and-verify block](FIRST_RUN.md#download-and-verify)** fetches the miner, matching open-components source, signed checksums and public key together. For manual downloads, use [this release](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2) and keep the downloaded filenames unchanged.
+The **[download-and-verify block](FIRST_RUN.md#download-and-verify)** fetches the miner, matching open-components source, signed checksums and public key together. For manual downloads, use [this release](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2-p1) and keep the downloaded filenames unchanged.
 
 <details>
 <summary>Which release files do I need?</summary>

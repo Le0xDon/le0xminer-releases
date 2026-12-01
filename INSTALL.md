@@ -2,19 +2,53 @@
 
 For a first POOL or SOLO session, follow the [English setup guide](FIRST_RUN.md) or [русскую инструкцию](FIRST_RUN_RU.md). The same package runs on Ubuntu 22.04 and 24.04 x86-64. Installation and mining use a normal user account; only installing missing Ubuntu dependencies needs administrator access.
 
-## Build 2 service installer
+## Install a user service
 
-**Known issue in `v1.0-beta.2`:** the optional `tools/install_native.py activate` command rejects the version name produced by its own `stage` command and exits with:
+Use the helper in **the extracted P1 package** for staging, activation and rollback, including when switching to an older signed version. The original build-2 helper rejected its own stage name. P1 accepts that name and verifies the signed target before switching. The native miner still reports `1.0-beta.2`. P1 is a packaging revision, identified by its archive and signed manifest.
 
-```text
-ValueError: Choose a staged version
+Start with the download-and-verify block in the [English](FIRST_RUN.md#download-and-verify) or [Russian](FIRST_RUN_RU.md) guide. Stop any foreground miner using the same state and, for SOLO, stop any other node using the same database. Run these setup commands as your normal user in one Bash terminal.
+
+```bash
+umask 077
+prefix="$HOME/.local/opt/le0xminer"
+pkg="$prefix/Le0xMiner-1.0-beta.2-p1-linux-x64"
+source_bundle="$HOME/.cache/le0xminer/downloads/v1.0-beta.2-p1/Le0xMiner-1.0-beta.2-p1-open-components.tar.gz"
+helper="$pkg/tools/install_native.py"
+units="$HOME/.config/systemd/user"
+cfg="$HOME/.config/le0xminer"
+install -d -m 700 "$units" "$cfg"
+python3 -I -B "$helper" stage --destination "$prefix" --package "$pkg" --source-bundle "$source_bundle"
 ```
 
-This happens before the installer changes the active version or starts a service. It affects the documented automated service-activation route. The [foreground POOL and SOLO commands](FIRST_RUN.md) do not use this installer. An already configured service can still be managed with its existing unit.
+**POOL.** Prepare `payout.address` as in the first-run guide. For a new installation create `pool.json` with the full absolute address-file path. Keep existing configuration and service overrides when upgrading.
 
-The error was reproduced from the public archive with SHA256 `226a9fefad836c84c9b87e79426f6e27c06d544b9936140c65566999cfa8eedf`: staging succeeded; activation rejected `1.0-beta.2-f18c26701b18-53ab38d4`. A source correction has been prepared. A corrected, signed package and its actual service activation still need verification before this section can be marked resolved.
+```bash
+state="$HOME/.local/state/le0xminer/pool"
+unit=le0xminer-pool@pool.service
+if [[ ! -e "$cfg/pool.json" ]]; then
+  python3 -c 'import json,sys; print(json.dumps({"user":{"mode":"pool","address_file":sys.argv[1]}}))' "$cfg/payout.address" > "$cfg/pool.json"
+fi
+cp -n "$pkg/systemd/le0xminer-pool@.service" "$units/"
+systemctl --user daemon-reload
+python3 -I -B "$helper" activate --destination "$prefix" --state-dir "$state" --unit "$unit"
+```
 
-For a new installation, use the foreground instructions. Keep the terminal open. Do not edit files inside the signed package to work around the installer; modified files will fail package verification.
+**SOLO.** Use this alternative with an existing encrypted mining wallet at `$cfg/solo.wallet` and its separate password file at `$cfg/solo.password` (both mode 0600). A new service instance named `solo` uses the blockchain data directory below. If you already have a node, make the node unit, the runtime's readiness check and the JSON agree on its existing data directory. Startup may wait for sync and tuning.
+
+```bash
+state="$HOME/.local/state/le0xminer/solo"
+data="$HOME/.local/share/le0xminer/solo"
+unit=le0xminer-solo@solo.service
+node_unit=le0xminer-node@solo.service
+if [[ ! -e "$cfg/solo.json" ]]; then
+  python3 -c 'import json,sys; print(json.dumps({"user":{"mode":"solo","data_dir":sys.argv[1]}}))' "$data" > "$cfg/solo.json"
+fi
+cp -n "$pkg/systemd/le0xminer-node@.service" "$pkg/systemd/le0xminer-solo@.service" "$units/"
+systemctl --user daemon-reload
+python3 -I -B "$helper" activate --destination "$prefix" --state-dir "$state" --unit "$unit" --node-unit "$node_unit"
+```
+
+**Manage your chosen mode.** Use `systemctl --user restart "$unit"` for a runtime restart and `"$prefix/current/le0xminer" status --state-dir "$state"` to check fresh completed USER proofs. To roll back, substitute `rollback` for `activate` in the matching command above. This requires a previously active, staged version. To switch forward again, use the P1 helper and the P1 staged version. Keep the same state directory throughout. `current` is shared by services using a prefix, so stop other active instances before switching versions.
 
 ## Keep your existing state
 

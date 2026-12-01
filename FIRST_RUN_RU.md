@@ -1,6 +1,6 @@
 # Le0xMiner — первый запуск
 
-**Ubuntu 22.04 / 24.04 · AMD и Intel x86-64 · 1.0 Beta, сборка 2**
+**Ubuntu 22.04 / 24.04 · AMD и Intel x86-64 · 1.0 Beta, сборка 2 · упаковка P1**
 
 [English guide](FIRST_RUN.md) · [Скачать](#скачать-и-проверить) · [POOL](#pool-с-публичным-адресом) · [SOLO](#solo-с-локальной-нодой) · [Если что-то не работает](#если-что-то-не-работает)
 
@@ -21,7 +21,7 @@ sudo apt install ca-certificates curl openssl python3 nano libsqlite3-0 libstdc+
 
 ## Скачать и проверить
 
-Выполните весь блок в **Bash**. Он скачает около 11 МБ из выпуска `v1.0-beta.2`, проверит ключ подписи и подписанные контрольные суммы, распакует майнер и запустит `doctor`. Майнинг при этом не запускается, исходники не компилируются.
+Выполните весь блок в **Bash**. Он скачает около 11 МБ из выпуска `v1.0-beta.2-p1`, проверит ключ подписи и подписанные контрольные суммы, распакует майнер и запустит `doctor`. Майнинг при этом не запускается, исходники не компилируются.
 
 Сверьте указанный отпечаток ключа со значением, полученным от автора по доверенному каналу. Сохраняйте исходные имена скачанных файлов: именно они указаны в списке контрольных сумм.
 
@@ -29,10 +29,10 @@ sudo apt install ca-certificates curl openssl python3 nano libsqlite3-0 libstdc+
 (
   set -euo pipefail
   umask 077
-  release_url=https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2
-  binary=Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz
-  source_archive=Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz
-  download_dir="$HOME/.cache/le0xminer/downloads/v1.0-beta.2"
+  release_url=https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2-p1
+  binary=Le0xMiner-1.0-beta.2-p1-linux-x64.tar.gz
+  source_archive=Le0xMiner-1.0-beta.2-p1-open-components.tar.gz
+  download_dir="$HOME/.cache/le0xminer/downloads/v1.0-beta.2-p1"
   prefix="$HOME/.local/opt/le0xminer"
   install -d -m 700 "$download_dir" "$prefix"
   cd "$download_dir"
@@ -49,16 +49,22 @@ sudo apt install ca-certificates curl openssl python3 nano libsqlite3-0 libstdc+
   sha256sum --strict -c SHA256SUMS
 
   pkg="$prefix/${binary%.tar.gz}"
-  if [ ! -d "$pkg" ]; then
-    tar --keep-old-files -xzf "$binary" -C "$prefix"
+  fresh=$(mktemp -d "$prefix/.verify.XXXXXXXX")
+  trap 'rm -rf -- "$fresh"' EXIT
+  tar --keep-old-files -xzf "$binary" -C "$fresh"
+  if [[ -e "$pkg" || -L "$pkg" ]]; then
+    test -d "$pkg" && test ! -L "$pkg" || exit 1
+    diff --no-dereference --brief --recursive "$fresh/${binary%.tar.gz}" "$pkg"
+  else
+    mv -T -- "$fresh/${binary%.tar.gz}" "$pkg"
   fi
   "$pkg/le0xminer" doctor
 )
 ```
 
-Продолжайте после успешной проверки подписи: оба архива должны получить **OK**, а `doctor` — показать **`package_integrity.verified: true`**. Если эта версия уже распакована, блок проверит существующую копию через `doctor`, не перезаписывая её. При ошибке выполнение остановится; сначала найдите причину в [таблице ниже](#если-что-то-не-работает).
+Продолжайте после успешной проверки подписи: оба архива должны получить **OK**, а `doctor` — показать **`package_integrity.verified: true`**. Если эта версия уже распакована, блок сверит существующую копию с подписанным архивом перед запуском `doctor`, не перезаписывая её. При ошибке выполнение остановится; сначала найдите причину в [таблице ниже](#если-что-то-не-работает).
 
-Предпочитаете скачивать через браузер? На [странице релиза](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2) доступны те же пять файлов. Отдельный архив open-components содержит исходники и сценарии сборки; он включён в подписанный список контрольных сумм. Автоматические ссылки GitHub **Source code** содержат снимок репозитория распространения.
+Предпочитаете скачивать через браузер? На [странице релиза](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2-p1) доступны те же пять файлов. Отдельный архив open-components содержит исходники и сценарии сборки; он включён в подписанный список контрольных сумм. Автоматические ссылки GitHub **Source code** содержат снимок репозитория распространения.
 
 ## POOL с публичным адресом
 
@@ -68,7 +74,7 @@ sudo apt install ca-certificates curl openssl python3 nano libsqlite3-0 libstdc+
 (
   set -euo pipefail
   umask 077
-  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
   install -d -m 700 "$HOME/.config/le0xminer"
   nano "$HOME/.config/le0xminer/payout.address"
   test -s "$HOME/.config/le0xminer/payout.address"
@@ -83,7 +89,7 @@ sudo apt install ca-certificates curl openssl python3 nano libsqlite3-0 libstdc+
 Откройте второй терминал, чтобы посмотреть состояние:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" status --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
@@ -92,7 +98,7 @@ miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x8
 Для остановки:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" stop --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
@@ -116,7 +122,7 @@ MeshPool использует обычный TCP. Выбирайте довер�
 ```bash
 (
   set -euo pipefail
-  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
   test -s "$HOME/.config/le0xminer/solo.wallet"
   test -s "$HOME/.config/le0xminer/solo.password"
   chmod 600 "$HOME/.config/le0xminer/solo.wallet" "$HOME/.config/le0xminer/solo.password"
@@ -131,7 +137,7 @@ MeshPool использует обычный TCP. Выбирайте довер�
 **Второй терминал — запуск SOLO с тем же каталогом ноды:**
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" solo --data-dir "$HOME/.local/share/le0xminer/node" \
   --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
@@ -139,7 +145,7 @@ miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x8
 Майнер дождётся синхронизации, при необходимости выполнит QUICK и начнёт работу USER. Посмотреть состояние можно в другом терминале:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" status --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
 
@@ -148,7 +154,7 @@ miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x8
 Для остановки:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" stop --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
 

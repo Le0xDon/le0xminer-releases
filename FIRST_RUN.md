@@ -1,6 +1,6 @@
 # Le0xMiner — first run
 
-**Ubuntu 22.04 / 24.04 · AMD & Intel x86-64 · 1.0 Beta, Build 2**
+**Ubuntu 22.04 / 24.04 · AMD & Intel x86-64 · 1.0 Beta, Build 2 · Package P1**
 
 [Инструкция на русском](FIRST_RUN_RU.md) · [POOL](#pool-with-a-payout-address) · [SOLO](#solo-with-a-local-node) · [Troubleshooting](#troubleshooting)
 
@@ -21,7 +21,7 @@ Need a wallet or payout address? Follow the [official Discrete wallet quickstart
 
 ## Download and verify
 
-Run this complete block in **Bash**. It downloads about 11 MB from the fixed `v1.0-beta.2` release, verifies the signing key and signed checksums, extracts the miner and runs `doctor`. It does not start mining or compile the source archive.
+Run this complete block in **Bash**. It downloads about 11 MB from the fixed `v1.0-beta.2-p1` release, verifies the signing key and signed checksums, extracts the miner and runs `doctor`. It does not start mining or compile the source archive.
 
 Compare the pinned key fingerprint with a value obtained from the author through a trusted channel. Keep the original downloaded filenames; the checksum list refers to them.
 
@@ -29,10 +29,10 @@ Compare the pinned key fingerprint with a value obtained from the author through
 (
   set -euo pipefail
   umask 077
-  release_url=https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2
-  binary=Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz
-  source_archive=Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz
-  download_dir="$HOME/.cache/le0xminer/downloads/v1.0-beta.2"
+  release_url=https://github.com/Le0xDon/le0xminer-releases/releases/download/v1.0-beta.2-p1
+  binary=Le0xMiner-1.0-beta.2-p1-linux-x64.tar.gz
+  source_archive=Le0xMiner-1.0-beta.2-p1-open-components.tar.gz
+  download_dir="$HOME/.cache/le0xminer/downloads/v1.0-beta.2-p1"
   prefix="$HOME/.local/opt/le0xminer"
   install -d -m 700 "$download_dir" "$prefix"
   cd "$download_dir"
@@ -49,16 +49,22 @@ Compare the pinned key fingerprint with a value obtained from the author through
   sha256sum --strict -c SHA256SUMS
 
   pkg="$prefix/${binary%.tar.gz}"
-  if [ ! -d "$pkg" ]; then
-    tar --keep-old-files -xzf "$binary" -C "$prefix"
+  fresh=$(mktemp -d "$prefix/.verify.XXXXXXXX")
+  trap 'rm -rf -- "$fresh"' EXIT
+  tar --keep-old-files -xzf "$binary" -C "$fresh"
+  if [[ -e "$pkg" || -L "$pkg" ]]; then
+    test -d "$pkg" && test ! -L "$pkg" || exit 1
+    diff --no-dereference --brief --recursive "$fresh/${binary%.tar.gz}" "$pkg"
+  else
+    mv -T -- "$fresh/${binary%.tar.gz}" "$pkg"
   fi
   "$pkg/le0xminer" doctor
 )
 ```
 
-Continue when signature verification succeeds, both archives show **OK**, and `doctor` reports **`package_integrity.verified: true`**. If this exact version is already extracted, the block verifies that existing copy with `doctor`. It does not overwrite it. An error stops the block; use the [troubleshooting table](#troubleshooting) before proceeding.
+Continue when signature verification succeeds, both archives show **OK**, and `doctor` reports **`package_integrity.verified: true`**. For an existing extraction, the block compares its contents with the signed archive before running `doctor`. It does not overwrite it. An error stops the block; use the [troubleshooting table](#troubleshooting) before proceeding.
 
-Prefer browser downloads? The [release page](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2) has the same five files. The separate open-components archive contains source and build scripts; it is included in the signed checksum list. GitHub's automatic **Source code** links are snapshots of the distribution repository.
+Prefer browser downloads? The [release page](https://github.com/Le0xDon/le0xminer-releases/releases/tag/v1.0-beta.2-p1) has the same five files. The separate open-components archive contains source and build scripts; it is included in the signed checksum list. GitHub's automatic **Source code** links are snapshots of the distribution repository.
 
 ## POOL with a payout address
 
@@ -68,7 +74,7 @@ Run this block. In `nano`, paste your full public mainnet XDS address on a **sin
 (
   set -euo pipefail
   umask 077
-  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
   install -d -m 700 "$HOME/.config/le0xminer"
   nano "$HOME/.config/le0xminer/payout.address"
   test -s "$HOME/.config/le0xminer/payout.address"
@@ -83,7 +89,7 @@ Leave this terminal open. The default QUICK tuning usually takes 3–5 minutes, 
 Open a second terminal to check progress:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" status --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
@@ -92,7 +98,7 @@ During tuning, ordinary USER mining has not started. After tuning, completed USE
 To stop:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" stop --state-dir "$HOME/.local/state/le0xminer/pool"
 ```
 
@@ -116,7 +122,7 @@ If your files live elsewhere, substitute their actual paths. The local node read
 ```bash
 (
   set -euo pipefail
-  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+  miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
   test -s "$HOME/.config/le0xminer/solo.wallet"
   test -s "$HOME/.config/le0xminer/solo.password"
   chmod 600 "$HOME/.config/le0xminer/solo.wallet" "$HOME/.config/le0xminer/solo.password"
@@ -131,7 +137,7 @@ For an existing blockchain database, use its current data directory and stop the
 **Second terminal — start SOLO with the same node data directory:**
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" solo --data-dir "$HOME/.local/share/le0xminer/node" \
   --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
@@ -139,7 +145,7 @@ miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x8
 The miner waits for synchronization, runs QUICK if needed, then starts USER work. Check progress from another terminal:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" status --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
 
@@ -148,7 +154,7 @@ Increasing completed USER work confirms computation. Finding a SOLO block is pro
 To stop:
 
 ```bash
-miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18/le0xminer"
+miner="$HOME/.local/opt/le0xminer/Le0xMiner-1.0-beta.2-p1-linux-x64/le0xminer"
 "$miner" stop --state-dir "$HOME/.local/state/le0xminer/solo"
 ```
 
