@@ -1,59 +1,79 @@
-# Installation and updates
+# Installation, updates and user services
 
-For a foreground POOL or SOLO session, follow the [Quick Start](README.md#quick-start). This page covers optional user services and updates. Ubuntu 22.04 and 24.04 x86-64 use the system glibc, libstdc++/libgcc, libcrypto.so.3, libsqlite3.so.0 and Python 3.10+.
+For a first POOL or SOLO session, follow the [English setup guide](FIRST_RUN.md) or [русскую инструкцию](FIRST_RUN_RU.md). The same package runs on Ubuntu 22.04 and 24.04 x86-64. Installation and mining use a normal user account; only installing missing Ubuntu dependencies needs administrator access.
 
-## Keep the existing state when updating
+## Build 2 service installer
 
-Stop the running miner before switching how it is launched. The executable, state directory and SOLO blockchain database are separate. Reuse the current state directory, including its CPU profile, fee ledger, WAL and journals. For SOLO, also keep the current node data directory, encrypted wallet and password file. Keep a copy of the previous version and unit definitions for [rollback](ROLLBACK.md).
+**Known issue in `v1.0-beta.2`:** the optional `tools/install_native.py activate` command rejects the version name produced by its own `stage` command and exits with:
 
-The new POOL example uses `~/.local/state/le0xminer/pool`. If your existing setup uses `~/.local/state/le0xminer/v02-pool` or another path, use that exact path for the service, installer, status and stop commands. The supplied POOL template uses the instance name for both `~/.config/le0xminer/%i.json` and `~/.local/state/le0xminer/%i`. For example, an existing `v02-pool` instance uses its matching config and unit name. For a custom layout, check both `ExecStart` and `ExecStop` before activation.
-
-## Set up a POOL user service
-
-Verify and extract the package using the [signature and checksum instructions](README.md#verify-and-extract). Run the following in Bash from the folder containing the two downloaded archives. For existing services, retain your current configuration and unit overrides.
-
-Save your public payout address as described in the Quick Start. Create `~/.config/le0xminer/pool.json` for a new service and set its permissions to `0600`. Use the absolute path to your actual address file in the JSON.
-
-```json
-{"user":{"mode":"pool","address_file":"/absolute/path/to/payout.address"}}
+```text
+ValueError: Choose a staged version
 ```
 
-```sh
-umask 077
-prefix="$HOME/.local/opt/le0xminer"
-pkg="$prefix/Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18"
-source_bundle="$PWD/Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz"
-state="$HOME/.local/state/le0xminer/pool"
-mkdir -p "$HOME/.config/systemd/user" "$HOME/.config/le0xminer"
-python3 -I -B "$pkg/tools/install_native.py" stage \
-  --destination "$prefix" --package "$pkg" --source-bundle "$source_bundle"
-cp -n "$pkg/systemd/le0xminer-pool@.service" "$HOME/.config/systemd/user/"
-systemctl --user daemon-reload
-python3 -I -B "$pkg/tools/install_native.py" activate \
-  --destination "$prefix" --unit le0xminer-pool@pool.service --state-dir "$state"
-"$prefix/current/le0xminer" status --state-dir "$state"
+This happens before the installer changes the active version or starts a service. It affects the documented automated service-activation route. The [foreground POOL and SOLO commands](FIRST_RUN.md) do not use this installer. An already configured service can still be managed with its existing unit.
+
+The error was reproduced from the public archive with SHA256 `226a9fefad836c84c9b87e79426f6e27c06d544b9936140c65566999cfa8eedf`: staging succeeded; activation rejected `1.0-beta.2-f18c26701b18-53ab38d4`. A source correction has been prepared. A corrected, signed package and its actual service activation still need verification before this section can be marked resolved.
+
+For a new installation, use the foreground instructions. Keep the terminal open. Do not edit files inside the signed package to work around the installer; modified files will fail package verification.
+
+## Keep your existing state
+
+The program, mining state and SOLO blockchain database are separate:
+
+| Data | Keep when updating or rolling back |
+|---|---|
+| State directory (`--state-dir`) | CPU profile, fee accounting, database, WAL and journals |
+| SOLO node data (`--data-dir`) | Existing synchronized blockchain database |
+| Wallet and password file | Existing private files at their current paths |
+| Pool address file | Your full public payout address |
+| User services | Unit files and any local overrides |
+
+The new POOL example uses `~/.local/state/le0xminer/pool`. If you use `~/.local/state/le0xminer/v02-pool` or another directory, keep that exact path for start, status, stop and service commands. The directory name is not the installed product version.
+
+## Update a foreground installation
+
+1. Keep the previous package for rollback. Stop mining with that installation's `stop --state-dir ...` command.
+2. For SOLO, stop the node after the miner if you are changing the node executable. Only one node may own the database.
+3. Download and verify the new package before extracting it into its own version directory. Keep the existing state and wallet files outside the package directory.
+4. Start the new version using the same state, address and node data paths. For SOLO, start the node first and the miner second.
+5. Check `status`: the current process should publish fresh information and completed USER work should increase after preparation. A saved profile is reused only when compatible.
+
+Keep the current accounting state if you roll back. Copying an old state snapshot over it can discard work already recorded. See [Rollback and recovery](ROLLBACK.md).
+
+## Manage an existing user service
+
+Use the unit name that you actually installed. For example, these commands apply to an existing `pool` instance:
+
+```bash
+systemctl --user status le0xminer-pool@pool.service
+journalctl --user -u le0xminer-pool@pool.service -n 50 --no-pager
 ```
 
-To end the session later, run `systemctl --user stop le0xminer-pool@pool.service`.
-
-Activation starts the named unit. Use `systemctl --user start` or `systemctl --user restart` with that unit name for later sessions. Status may show tuning or synchronization before the first completed proof. An administrator can enable lingering for a headless user service with `sudo loginctl enable-linger USER`.
-
-For an update, stage the new signed version and run `activate` with the same unit and state. To return to the recorded previous version, run these commands from the same shell.
-
-```sh
-python3 -I -B "$pkg/tools/install_native.py" rollback \
-  --destination "$prefix" --unit le0xminer-pool@pool.service --state-dir "$state"
-python3 -I -B "$pkg/tools/install_native.py" status \
-  --destination "$prefix" --unit le0xminer-pool@pool.service --state-dir "$state"
+```bash
+systemctl --user stop le0xminer-pool@pool.service
 ```
 
-## SOLO user services
+```bash
+systemctl --user start le0xminer-pool@pool.service
+```
 
-For SOLO use the node and solo templates, an existing encrypted wallet/password
-file, matching affinity/resource budgets, and the matching SOLO JSON. Stage
-first and review both units. Pass both `--unit le0xminer-solo@NAME.service` and
-`--node-unit le0xminer-node@NAME.service` to activation/rollback when changing
-the node binary. Only one node may hold that database. An actual node identity
-change stops the controller safely; after diagnosing the node failure, explicitly
-restart the node/runtime pair. A normal controller restart/fee switch preserves
-the node. Keep the state, config and wallet directories private. The supplied units retain access to HugeTLB pages already available to your user.
+`restart` stops and starts that same service. It does not retune a compatible profile. Before enabling autostart, confirm that the service's executable, configuration and state paths are correct:
+
+```bash
+systemctl --user cat le0xminer-pool@pool.service
+systemctl --user enable le0xminer-pool@pool.service
+```
+
+Enabling the unit makes it start with the user's systemd manager. For a headless machine to run it without an interactive login, an administrator can separately enable lingering for that user with `sudo loginctl enable-linger USER`. These are two different settings.
+
+SOLO uses a node/runtime pair. Preserve both unit definitions and their matching instance names, wallet paths and node data directory. Stop mining before stopping its node. A normal developer-fee switch leaves the node running.
+
+## Stop using Le0xMiner
+
+- For a foreground session, use `stop` with its existing state directory. For SOLO, then stop the foreground node with Ctrl-C if you also want it shut down.
+- For an existing POOL service, `systemctl --user disable --now le0xminer-pool@pool.service` stops it and disables its autostart. Substitute your actual instance name.
+- For existing SOLO services, disable and stop the actual SOLO runtime unit first, then its corresponding node unit.
+
+Keep wallet backups, configuration and mining state. The build-2 version-switch helper provides `stage`, `activate`, `rollback` and `status`; it has no `uninstall` command. Package files can be removed separately once no process or service uses that version. There is no need to delete wallet files or accounting state to stop mining.
+
+[First run](FIRST_RUN.md) · [Русская инструкция](FIRST_RUN_RU.md) · [Report a problem](https://github.com/Le0xDon/le0xminer-releases/issues/new/choose)
