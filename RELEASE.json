@@ -1,15 +1,15 @@
 {
-  "name": "Le0xMiner 1.0 Beta \u2014 Discrete Edition",
-  "version": "1.0-beta",
-  "tag": "v1.0-beta",
-  "binary": "Le0xMiner-1.0-beta-Discrete-Edition-Linux-x86_64-ubuntu22.04-b3baebf1fa3d.tar.gz",
-  "binary_bytes": 7552283,
-  "binary_sha256": "4a364e7a28db65cf06f6c8d3d6c7491fe571d5e4755e243202fd5cbe529c1306",
-  "open_source": "Le0xMiner-1.0-beta-open-components-8eee024cd51d-source.tar.gz",
-  "open_source_sha256": "4c53148f3cffed51f387aafb78cddf42cce51e06dea38098beb0431d437a09b1",
-  "manifest_sha256": "ea26defc91e73673592af55723bd480a3d13ad36ceb2c4c2420fd3848031c2a7",
-  "build_commit": "b3baebf1fa3d265525d893826b21c29154294edd",
-  "distribution_commit": "8eee024cd51df2e4071848fa01f0492a0aaf7faf",
+  "name": "Le0xMiner 1.0 Beta — Discrete Edition",
+  "version": "1.0-beta.2",
+  "tag": "v1.0-beta.2",
+  "binary": "Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-f18c26701b18.tar.gz",
+  "binary_bytes": 7558876,
+  "binary_sha256": "c817121bfc2823ed3a2abba41d13dcf10e6b7a3453584d6473294aca64c696b2",
+  "open_source": "Le0xMiner-1.0-beta.2-open-components-f18c26701b18-source.tar.gz",
+  "open_source_sha256": "801157a5e6b09cc1a683bcfe85f873ca2a9256b6878104d8896ff84b0c253aca",
+  "manifest_sha256": "d5a332cb115065561a9094bfebd5ff0a5ea367c8a1d56ddea55df5b0cb962a19",
+  "build_commit": "f18c26701b18b3f6974910fe924c51e970ff405a",
   "signature": "Ed25519",
-  "pinned_spki_sha256": "a95a45fc182f4a6e45c34fbd755de60614f53af631ee169f17c107fd21438ab6"
+  "pinned_spki_sha256": "a95a45fc182f4a6e45c34fbd755de60614f53af631ee169f17c107fd21438ab6",
+  "build_number": 2
 }

@@ -1,0 +1,34 @@
+name: Benchmark Report
+description: Share a reproducible CPU mining comparison.
+title: "[Benchmark] "
+body:
+  - type: markdown
+    attributes:
+      value: Use a neutral machine label. Omit wallet data, addresses, private hosts, raw profiles, ledgers and logs.
+  - type: input
+    id: build
+    attributes:
+      label: Miner build and comparison baseline
+      description: Identify both versions and whether the baseline was stock or manually optimized.
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: CPU, Ubuntu version and available cores
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Conditions for each run
+      description: SOLO/POOL, tuning mode, kernel, threads, affinity, actual memory page mode, concurrent GPU load and warmup.
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Windows and measured results
+      description: Give elapsed seconds, completed USER PoW, gross H/s, USER PoW per wall second, fee cycles covered and repeat-to-repeat variation. Mark missing counters as unknown.
+    validations:
+      required: true

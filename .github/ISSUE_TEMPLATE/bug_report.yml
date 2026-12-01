@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a startup, mining, accounting or restart problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This is a public report. Remove wallet material, addresses, tokens, private paths, hostnames and IPs. Please do not attach raw ledgers, configs or full status dumps.
+  - type: input
+    id: version
+    attributes:
+      label: Release and verification
+      description: Include the build or archive SHA256 and whether signature verification passed.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Ubuntu version, kernel and CPU model
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Affected mode
+      options:
+        - SOLO
+        - POOL
+        - Both or startup before mining
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected behavior and observed behavior
+      description: Use placeholders for all private values. Include whether this was a first run or a restart.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Relevant sanitized evidence
+      description: Short error message, tuning mode, selected kernel/threads and whether completed USER PoW progressed.

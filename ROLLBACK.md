@@ -41,3 +41,25 @@ and then the runtime with the existing state directory. Beta.1 checks its node's
 lease protocol before granting compute. After a downgrade choose the compatible
 profile or run QUICK. Confirm a fresh runtime PID, process start ticks and
 increasing USER completed proofs. Keep the current ledger and journals on disk.
+
+## 1.0 Beta build 2 and a large SQLite WAL
+
+Stop the runtime and keep its state directory together, including the database,
+its SQLite sidecars, source journals and CPU profile. Start build 2 on that
+directory. It validates file ownership, permissions and type, then opens the
+database and committed WAL together. It checks SQLite integrity and the
+accounting receipts before granting computation. Never remove the WAL or
+copy an older database over it to make an earlier build start.
+
+During mining, a separate maintenance connection runs a passive checkpoint
+every ten seconds. Status reports the checkpointed frames and frames in the
+log under `ledger_wal`. A long-lived external read transaction can hold back
+checkpointing. Finish the reader's transaction and allow maintenance to run
+again. Before downgrading, stop normally and check that the final truncate
+checkpoint completed. If it reports busy, release external readers and
+repeat the build-2 start/stop before using the old binary on current state.
+
+The final backup and close receipt cover the committed aggregates, absolute
+cursors, fee epoch and process rows. On structural corruption, a missing or
+mismatched receipt or a pending recovery journal requires retaining the full
+set for recovery. A valid primary with a large WAL needs no backup substitution.

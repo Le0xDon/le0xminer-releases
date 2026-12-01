@@ -1,4 +1,4 @@
-# Le0xMiner 1.0 Beta — Discrete Edition
+# Le0xMiner 1.0 Beta — Discrete Edition (build 2)
 
 Для Ubuntu 22.04/24.04 x86-64. Из комплекта положите бинарный архив, архив открытых исходников, SHA256SUMS, SHA256SUMS.sig и Le0xMiner-release-public-key.pub в отдельный каталог. Отпечаток ключа сверьте по независимому доверенному каналу.
 
@@ -9,7 +9,7 @@ openssl pkeyutl -verify -rawin -pubin -inkey Le0xMiner-release-public-key.pub -i
 sha256sum --strict -c SHA256SUMS
 umask 077
 mkdir -p "$HOME/.local/opt/le0xminer"
-archive=(Le0xMiner-1.0-beta-Discrete-Edition-Linux-x86_64-ubuntu22.04-*.tar.gz)
+archive=(Le0xMiner-1.0-beta.2-Discrete-Edition-Linux-x86_64-ubuntu22.04-*.tar.gz)
 test "${#archive[@]}" -eq 1
 tar -xzf "${archive[0]}" -C "$HOME/.local/opt/le0xminer"
 cd "$HOME/.local/opt/le0xminer/${archive[0]%.tar.gz}"

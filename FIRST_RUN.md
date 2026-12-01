@@ -1,4 +1,4 @@
-# Le0xMiner 1.0 Beta — Discrete Edition
+# Le0xMiner 1.0 Beta — Discrete Edition (build 2)
 
 Linux x86-64 CPU mining for Discrete/XDS only. POOL is the simplest first run.
 Other coins, Windows and GUI are not implemented. Do not replace a working
